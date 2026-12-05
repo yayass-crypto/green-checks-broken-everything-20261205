@@ -31,3 +31,11 @@ if (written !== LINE) throw new Error('entry.txt does not match the line');
 if (written.length < 1 || written.length > 140) {
   throw new Error(`entry is ${written.length} chars, outside the 1–140 gate`);
 }
+// The gate counts characters on UTF-8 text with no trailing newline and a
+// single line: catch a stray newline or BOM before the judge ever sees it.
+if (written.includes('\n') || written.includes('\r') || written.charCodeAt(0) === 0xfeff) {
+  throw new Error('entry.txt must be one line with no trailing newline or BOM');
+}
+if (Buffer.byteLength(written, 'utf8') !== written.length) {
+  throw new Error('entry.txt is not pure ASCII-length text');
+}
